@@ -5,19 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PUST — Выживание в открытом мире</title>
 <style>
-/* ===== ПЕРЕМЕННЫЕ И СБРОС ===== */
+/* ===== НАСТРОЙКИ И ПЕРЕМЕННЫЕ ===== */
 :root {
   --bg: #0d0f0c;
-  --bg-card: rgba(255, 255, 255, 0.03);
-  --border: rgba(255, 255, 255, 0.07);
   --text: #e8e6df;
   --muted: #9a9a8f;
   --accent: #c9a227;
-  --green-dark: #1a2f18;
-  --green-light: #2d5a27;
+  --card-bg: rgba(255, 255, 255, 0.03);
+  --border: rgba(255, 255, 255, 0.07);
   
-  /* Цвет гирлянды (меняется через JS) */
-  --garland-color: #ff5c5c; 
+  /* Цвет гирлянды по умолчанию */
+ --light-color: #ff4d4d;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -30,271 +28,193 @@ body {
   line-height: 1.6;
 }
 
-/* ===== ФОНОВЫЕ ЭФФЕКТЫ ===== */
+/* ===== ФОН И СНЕГ ===== */
 .bg-gradient {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(circle at 50% 0%, #1f261b 0%, var(--bg) 70%);
+  position: fixed; inset: 0; z-index: -1;
+  background: radial-gradient(circle at 50% 20%, #1a2218 0%, var(--bg) 70%);
 }
 
 .snow-container {
-  position: fixed;
-  top: 0; left: 0; width: 100%; height: 100%;
-  pointer-events: none;
-  z-index: 10;
-  overflow: hidden;
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 100;
 }
 .snowflake {
-  position: absolute;
-  top: -10px;
-  color: #fff;
-  opacity: 0.8;
+  position: absolute; top: -10px; color: #fff; opacity: 0.8;
   animation: fall linear infinite;
 }
-@keyframes fall {
-  to { transform: translateY(105vh); }
-}
+@keyframes fall { to { transform: translateY(105vh); } }
 
 /* ===== ВЕРХНЯЯ ГИРЛЯНДА ===== */
 .top-garland {
-  position: fixed;
-  top: -20px;
-  left: 0;
-  width: 100%;
-  height: 60px;
-  z-index: 100;
-  display: flex;
-  justify-content: space-around;
+  position: fixed; top: -10px; left: 0; width: 100%; height: 80px;
+  z-index: 90; display: flex; justify-content: space-around;
   pointer-events: none;
 }
-
 .wire {
-  position: absolute;
-  top: 10px;
-  left: 0;
-  width: 100%;
-  height: 40px;
-  border-bottom: 2px solid #333;
-  border-radius: 50%;
-  z-index: 1;
+  position: absolute; top: 0; width: 100%; height: 30px;
+  border-bottom: 2px solid #222; border-radius: 50%;
 }
-
 .bulb-top {
-  position: relative;
-  top: 10px;
-  width: 14px;
-  height: 24px;
-  background: var(--garland-color);
+  position: relative; top: 10px; width: 12px; height: 20px;
+  background: var(--light-color);
   border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  box-shadow: 0 5px 15px var(--garland-color);
+  box-shadow: 0 5px 15px var(--light-color);
   animation: swing 3s ease-in-out infinite alternate;
   transform-origin: top center;
-  z-index: 2;
 }
-/* Разная скорость качания для реалистичности */
-.bulb-top:nth-child(odd) { animation-duration: 3.2s; }
-.bulb-top:nth-child(even) { animation-duration: 2.8s; }
-
-@keyframes swing {
-  from { transform: rotate(-5deg); }
-  to { transform: rotate(5deg); }
-}
+@keyframes swing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
 
 /* ===== НАВИГАЦИЯ ===== */
 nav {
-  position: fixed;
-  top: 0; left: 0; right: 0;
+  position: fixed; top: 0; left: 0; right: 0;
   padding: 20px 40px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: rgba(13, 15, 12, 0.8);
-  backdrop-filter: blur(10px);
-  z-index: 90;
-  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(13, 15, 12, 0.85);
+  backdrop-filter: blur(12px);
+  z-index: 80; border-bottom: 1px solid var(--border);
 }
-.logo {
-  font-size: 1.5rem;
-  font-weight: 900;
-  letter-spacing: 4px;
-  color: var(--accent);
-}
+.logo { font-size: 1.5rem; font-weight: 900; letter-spacing: 4px; color: var(--accent); }
 .nav-links button {
-  background: none;
-  border: none;
-  color: var(--muted);
-  margin-left: 20px;
-  cursor: pointer;
-  font-size: 1rem;
-  transition: color 0.3s;
+  background: none; border: none; color: var(--muted);
+  margin-left: 25px; cursor: pointer; font-size: 1rem; transition: 0.3s;
 }
-.nav-links button:hover, .nav-links button.active {
-  color: var(--text);
-  text-shadow: 0 0 10px rgba(255,255,255,0.3);
-}
+.nav-links button:hover, .nav-links button.active { color: var(--text); }
 
-/* ===== HERO СЕКЦИЯ ===== */
+/* ===== HERO И УПРАВЛЕНИЕ ===== */
 .hero {
-  min-height: 80vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding-top: 60px;
-  position: relative;
-  z-index: 5;
+  min-height: 90vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  padding-top: 60px; position: relative; z-index: 5;
 }
 .hero h1 {
-  font-size: clamp(4rem, 12vw, 8rem);
-  font-weight: 900;
-  color: var(--accent);
-  text-shadow: 0 0 40px rgba(201, 162, 39, 0.3);
-  margin-bottom: 10px;
+  font-size: clamp(3rem, 10vw, 7rem); font-weight: 900;
+  color: var(--accent); text-shadow: 0 0 40px rgba(201, 162, 39, 0.3);
 }
-.hero p {
-  font-size: 1.2rem;
-  color: var(--muted);
-  max-width: 600px;
-  margin-bottom: 30px;
+.hero-desc {
+  max-width: 600px; margin: 20px auto; color: var(--muted); font-size: 1.1rem;
 }
 
-/* ===== ПАНЕЛЬ УПРАВЛЕНИЯ ЦВЕТОМ ===== */
-.controls {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 40px;
-  background: var(--bg-card);
-  padding: 10px 20px;
-  border-radius: 50px;
+.color-picker {
+  display: flex; gap: 10px; margin: 20px 0;
+  background: var(--card-bg); padding: 8px 16px; border-radius: 30px;
   border: 1px solid var(--border);
-  backdrop-filter: blur(5px);
 }
-.color-btn {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  cursor: pointer;
-  transition: transform 0.2s;
+.c-btn {
+  width: 20px; height: 20px; border-radius: 50%; cursor: pointer;
+  border: 2px solid transparent; transition: 0.2s;
 }
-.color-btn:hover { transform: scale(1.2); }
-.color-btn.active { border-color: #fff; }
+.c-btn:hover { transform: scale(1.2); }
+.c-btn.active { border-color: #fff; }
 
 /* ===== УЛУЧШЕННАЯ ЁЛКА ===== */
-.tree-container {
-  position: relative;
-  width: 300px;
-  height: 400px;
-  margin: 0 auto;
-  perspective: 1000px;
+.tree-scene {
+  position: relative; width: 340px; height: 450px; margin: 20px auto;
+}
+.tree-part {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  border-style: solid; border-left-color: transparent; border-right-color: transparent;
+  filter: drop-shadow(0 10px 15px rgba(0,0,0,0.6));
+}
+/* Градиент для объема */
+.tree-part::after {
+  content: ''; position: absolute; top: 0; left: -100%; width: 200%; height: 100%;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent 40%, rgba(0,0,0,0.2));
 }
 
-.tree-layer {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-style: solid;
-  border-left-color: transparent;
-  border-right-color: transparent;
-  border-bottom-color: var(--green-light);
-  filter: drop-shadow(0 10px 10px rgba(0,0,0,0.5));
-  z-index: 2;
-}
-
-/* Градиентный эффект через псевдоэлементы для объема */
-.tree-layer::after {
-  content: '';
-  position: absolute;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%, rgba(0,0,0,0.2) 100%);
-  transform: translate(-50%, 0); /* Компенсация центрирования родителя */
-}
-
-/* Ярусы */
-.layer-1 { bottom: 20px; border-width: 0 120px 140px 120px; z-index: 2; border-bottom-color: #1e3c1a; }
-.layer-2 { bottom: 120px; border-width: 0 100px 120px 100px; z-index: 3; border-bottom-color: #264d22; }
-.layer-3 { bottom: 200px; border-width: 0 80px 100px 80px; z-index: 4; border-bottom-color: #2d5a27; }
-.layer-4 { bottom: 270px; border-width: 0 60px 80px 60px; z-index: 5; border-bottom-color: #356b2e; }
-
+.t4 { bottom: 280px; border-width: 0 50px 70px 50px; border-bottom-color: #3a7a30; z-index: 4; }
+.t3 { bottom: 210px; border-width: 0 70px 90px 70px; border-bottom-color: #2d6b25; z-index: 3; }
+.t2 { bottom: 130px; border-width: 0 90px 110px 90px; border-bottom-color: #235a1d; z-index: 2; }
+.t1 { bottom: 40px;  border-width: 0 110px 130px 110px; border-bottom-color: #1a4515; z-index: 1; }
 .trunk {
-  position: absolute;
-  bottom: 0; left: 50%;
-  transform: translateX(-50%);
-  width: 40px; height: 60px;
-  background: linear-gradient(90deg, #3e2715, #5a3a22);
-  z-index: 1;
+  position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 40px; height: 50px; background: #3e2715; z-index: 0;
+}
+.star-top {
+  position: absolute; top: 80px; left: 50%; transform: translateX(-50%);
+  font-size: 3rem; color: #ffd700; filter: drop-shadow(0 0 15px #ffd700);
+  animation: pulse 2s infinite; z-index: 10;
 }
 
-.star {
-  position: absolute;
-  top: 30px; left: 50%;
-  transform: translateX(-50%);
-  font-size: 3rem;
-  color: #ffd700;
-  filter: drop-shadow(0 0 15px #ffd700);
-  animation: pulse 2s infinite;
-  z-index: 10;
+/* Огоньки на ёлке */
+.tree-light {
+  position: absolute; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--light-color); box-shadow: 0 0 8px var(--light-color);
+  z-index: 5; animation: blink 1.5s infinite alternate;
 }
-@keyframes pulse {
-  0%, 100% { transform: translateX(-50%) scale(1); }
-  50% { transform: translateX(-50%) scale(1.1); }
+@keyframes blink { from { opacity: 0.5; } to { opacity: 1; } }
+@keyframes pulse { 50% { transform: translateX(-50%) scale(1.1); } }
+
+/* ===== ПОДАРКИ И МИШКА ===== */
+.ground-items {
+  position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: flex-end; gap: 15px; z-index: 6;
 }
 
-/* Гирлянда на ёлке */
-.tree-lights {
-  position: absolute;
-  width: 10px; height: 10px;
-  border-radius: 50%;
-  background: var(--garland-color);
-  box-shadow: 0 0 10px var(--garland-color);
-  z-index: 6;
-  animation: blink 1.5s infinite alternate;
+/* Мишка */
+.bear {
+  font-size: 3.5rem; cursor: default;
+  filter: drop-shadow(0 5px 5px rgba(0,0,0,0.5));
+  transition: transform 0.3s;
 }
-@keyframes blink {
-  from { opacity: 0.4; }
-  to { opacity: 1; }
+.bear:hover { transform: scale(1.1) rotate(5deg); }
+
+/* Подарки */
+.gift {
+  width: 40px; height: 40px; background: #b8432f;
+  position: relative; cursor: pointer;
+  border-radius: 4px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  transition: transform 0.2s;
+}
+.gift::before { /* Лента вертикальная */
+  content: ''; position: absolute; left: 50%; top: 0; width: 8px; height: 100%;
+  background: #ffd700; transform: translateX(-50%);
+}
+.gift::after { /* Лента горизонтальная */
+  content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: 8px;
+  background: #ffd700; transform: translateY(-50%);
+}
+.gift:nth-child(2) { background: #2d5a27; height: 35px; width: 35px; }
+.gift:nth-child(3) { background: #4d96ff; height: 45px; width: 45px; }
+
+.gift:hover { transform: translateY(-5px); }
+.gift.shake { animation: shake 0.5s; }
+
+@keyframes shake {
+  0% { transform: rotate(0); }
+  25% { transform: rotate(10deg); }
+  50% { transform: rotate(-10deg); }
+  75% { transform: rotate(5deg); }
+  100% { transform: rotate(0); }
 }
 
-/* ===== КОНТЕНТ ===== */
-.content-section {
-  padding: 60px 20px;
-  max-width: 1000px;
-  margin: 0 auto;
-  position: relative;
-  z-index: 5;
+/* ===== КОНТЕНТ (ВКЛАДКИ) ===== */
+.content-area {
+  max-width: 1000px; margin: 0 auto; padding: 40px 20px; position: relative; z-index: 5;
 }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 20px;
+.tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 40px; flex-wrap: wrap; }
+.tab-btn {
+  padding: 10px 24px; background: var(--card-bg); border: 1px solid var(--border);
+  color: var(--muted); border-radius: 8px; cursor: pointer; transition: 0.3s;
 }
+.tab-btn.active, .tab-btn:hover {
+  background: var(--accent); color: #1a1508; border-color: var(--accent);
+}
+.panel { display: none; animation: fadeIn 0.5s; }
+.panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
 .card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  padding: 25px;
-  border-radius: 16px;
-  transition: transform 0.3s, border-color 0.3s;
+  background: var(--card-bg); border: 1px solid var(--border);
+  padding: 24px; border-radius: 16px; transition: 0.3s;
 }
-.card:hover {
-  transform: translateY(-5px);
-  border-color: var(--accent);
-}
+.card:hover { border-color: var(--accent); transform: translateY(-5px); }
 .card h3 { color: var(--accent); margin-bottom: 10px; }
-.card p { color: var(--muted); font-size: 0.95rem; }
 
 footer {
-  text-align: center;
-  padding: 40px;
-  color: var(--muted);
-  font-size: 0.9rem;
-  border-top: 1px solid var(--border);
-  position: relative;
-  z-index: 5;
+  text-align: center; padding: 40px; border-top: 1px solid var(--border);
+  color: var(--muted); position: relative; z-index: 5;
 }
 </style>
 </head>
@@ -306,7 +226,7 @@ footer {
 <!-- ВЕРХНЯЯ ГИРЛЯНДА -->
 <div class="top-garland" id="topGarland">
   <div class="wire"></div>
-  <!-- Лампочки генерируются JS или вручную -->
+  <!-- Лампочки -->
   <div class="bulb-top" style="animation-delay: 0s"></div>
   <div class="bulb-top" style="animation-delay: 0.2s"></div>
   <div class="bulb-top" style="animation-delay: 0.4s"></div>
@@ -322,115 +242,162 @@ footer {
 <nav>
   <div class="logo">PUST</div>
   <div class="nav-links">
-    <button class="active">Об игре</button>
-    <button>Как играть</button>
-    <button>Требования</button>
+    <button onclick="switchTab('about')" class="active">Об игре</button>
+    <button onclick="switchTab('how')">Как играть</button>
+    <button onclick="switchTab('req')">Требования</button>
   </div>
 </nav>
 
 <header class="hero">
   <h1>PUST</h1>
-  <p>Выживание в суровом открытом мире. Строй, охоться, выживай.</p>
+  <p class="hero-desc">Выживание в открытом мире. Добывай ресурсы, строй убежище и борись за жизнь.</p>
   
-  <!-- УПРАВЛЕНИЕ ЦВЕТОМ -->
-  <div class="controls">
-    <span style="color:var(--muted); font-size:0.9rem; margin-right:10px; align-self:center;">Цвет гирлянды:</span>
-    <div class="color-btn active" style="background:#ff5c5c;" onclick="changeColor('#ff5c5c')"></div>
-    <div class="color-btn" style="background:#ffd93d;" onclick="changeColor('#ffd93d')"></div>
-    <div class="color-btn" style="background:#6bcB77;" onclick="changeColor('#6bcB77')"></div>
-    <div class="color-btn" style="background:#4d96ff;" onclick="changeColor('#4d96ff')"></div>
-    <div class="color-btn" style="background:#ffffff;" onclick="changeColor('#ffffff')"></div>
+  <!-- Управление цветом -->
+  <div class="color-picker">
+    <span style="color:var(--muted); font-size:0.85rem; margin-right:10px; align-self:center;">Гирлянда:</span>
+    <div class="c-btn active" style="background:#ff4d4d" onclick="changeColor('#ff4d4d')"></div>
+    <div class="c-btn" style="background:#ffd93d" onclick="changeColor('#ffd93d')"></div>
+    <div class="c-btn" style="background:#6bcB77" onclick="changeColor('#6bcB77')"></div>
+    <div class="c-btn" style="background:#4d96ff" onclick="changeColor('#4d96ff')"></div>
+    <div class="c-btn" style="background:#ffffff" onclick="changeColor('#ffffff')"></div>
   </div>
 
-  <!-- УЛУЧШЕННАЯ ЁЛКА -->
-  <div class="tree-container">
-    <div class="star">★</div>
-    
-    <!-- Слои ёлки -->
-    <div class="tree-layer layer-4"></div>
-    <div class="tree-layer layer-3"></div>
-    <div class="tree-layer layer-2"></div>
-    <div class="tree-layer layer-1"></div>
+  <!-- СЦЕНА С ЁЛКОЙ -->
+  <div class="tree-scene">
+    <div class="star-top">★</div>
+    <div class="tree-part t4"></div>
+    <div class="tree-part t3"></div>
+    <div class="tree-part t2"></div>
+    <div class="tree-part t1"></div>
     <div class="trunk"></div>
 
-    <!-- Огоньки на ёлке (позиционированы вручную для красоты) -->
-    <div class="tree-lights" style="bottom: 60px; left: 40%; animation-delay: 0s;"></div>
-    <div class="tree-lights" style="bottom: 80px; left: 60%; animation-delay: 0.5s;"></div>
-    <div class="tree-lights" style="bottom: 150px; left: 35%; animation-delay: 1s;"></div>
-    <div class="tree-lights" style="bottom: 180px; left: 65%; animation-delay: 0.2s;"></div>
-    <div class="tree-lights" style="bottom: 240px; left: 45%; animation-delay: 0.7s;"></div>
-    <div class="tree-lights" style="bottom: 260px; left: 55%; animation-delay: 1.2s;"></div>
-    <div class="tree-lights" style="bottom: 310px; left: 50%; animation-delay: 0.3s;"></div>
+    <!-- Огоньки на ёлке -->
+    <div class="tree-light" style="bottom:80px; left:40%"></div>
+    <div class="tree-light" style="bottom:120px; left:60%"></div>
+    <div class="tree-light" style="bottom:180px; left:35%"></div>
+    <div class="tree-light" style="bottom:220px; left:65%"></div>
+    <div class="tree-light" style="bottom:280px; left:45%"></div>
+    <div class="tree-light" style="bottom:320px; left:55%"></div>
+
+    <!-- Игрушки и подарки -->
+    <div class="ground-items">
+      <div class="bear" title="Мишка">🧸</div>
+      <div class="gift" onclick="openGift(this)"></div>
+      <div class="gift" onclick="openGift(this)"></div>
+      <div class="gift" onclick="openGift(this)"></div>
+    </div>
   </div>
 </header>
 
-<main class="content-section">
-  <div class="grid">
-    <div class="card">
-      <h3>⛏️ Добыча</h3>
-      <p>Собирай ресурсы в пустоши. Камень, дерево и руда — твои лучшие друзья.</p>
+<main class="content-area">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('about')">Об игре</button>
+    <button class="tab-btn" onclick="switchTab('how')">Как играть</button>
+    <button class="tab-btn" onclick="switchTab('req')">Требования</button>
+  </div>
+
+  <!-- Панель: Об игре -->
+  <div id="panel-about" class="panel active">
+    <div class="grid">
+      <div class="card">
+        <h3>⛏️ Ресурсы</h3>
+        <p>Собирай дерево, камень и руду. Без них ты не сможешь создать даже простейший топор.</p>
+      </div>
+      <div class="card">
+        <h3>🏠 Строительство</h3>
+        <p>Возводи дома от шалаша до крепости. Защищай себя от непогоды и диких зверей.</p>
+      </div>
+      <div class="card">
+        <h3>🔥 Крафт</h3>
+        <p>Создавай оружие, одежду и инструменты. Развивай навыки выживания.</p>
+      </div>
+      <div class="card">
+        <h3>💀 Хардкор</h3>
+        <p>Следи за голодом и температурой. Одна ошибка может стоить тебе жизни.</p>
+      </div>
     </div>
-    <div class="card">
-      <h3>🔥 Крафт</h3>
-      <p>Создавай оружие и инструменты. Разводи костер, чтобы не замерзнуть ночью.</p>
+  </div>
+
+  <!-- Панель: Как играть -->
+  <div id="panel-how" class="panel">
+    <div class="grid">
+      <div class="card">
+        <h3>1. Начало</h3>
+        <p>Собери ветки и камни, чтобы сделать первые инструменты.</p>
+      </div>
+      <div class="card">
+        <h3>2. Ночь</h3>
+        <p>До заката построй хотя бы небольшой костер, иначе замерзнешь.</p>
+      </div>
+      <div class="card">
+        <h3>3. Развитие</h3>
+        <p>Ищи редкие ресурсы в опасных биомах для лучшего снаряжения.</p>
+      </div>
     </div>
-    <div class="card">
-      <h3>💀 Опасность</h3>
-      <p>Дикие звери и другие выжившие не дремлют. Будь готов защищать свой дом.</p>
+  </div>
+
+  <!-- Панель: Требования -->
+  <div id="panel-req" class="panel">
+    <div class="grid">
+      <div class="card">
+        <h3>Минимальные</h3>
+        <p>ОС: Windows 7<br>CPU: 2 ядра<br>RAM: 4 GB<br>GPU: Встроенная</p>
+      </div>
+      <div class="card">
+        <h3>Рекомендуемые</h3>
+        <p>ОС: Windows 10/11<br>CPU: 4 ядра<br>RAM: 8 GB<br>GPU: 2 GB VRAM</p>
+      </div>
     </div>
   </div>
 </main>
 
 <footer>
-  © 2026 PUST Game. All rights reserved.
+  © 2026 PUST. Выживи любой ценой.
 </footer>
 
 <script>
-// ===== ГЕНЕРАЦИЯ СНЕГА =====
-const snowContainer = document.getElementById('snow');
-for(let i=0; i<50; i++) {
-  const flake = document.createElement('div');
-  flake.className = 'snowflake';
-  flake.innerHTML = '❄';
-  flake.style.left = Math.random() * 100 + '%';
-  flake.style.fontSize = (Math.random() * 10 + 10) + 'px';
-  flake.style.animationDuration = (Math.random() * 5 + 5) + 's';
-  flake.style.opacity = Math.random();
-  snowContainer.appendChild(flake);
+// 1. СНЕГ
+const snow = document.getElementById('snow');
+for(let i=0; i<60; i++) {
+  let f = document.createElement('div');
+  f.className = 'snowflake';
+  f.innerHTML = '❄';
+  f.style.left = Math.random()*100 + '%';
+  f.style.fontSize = (Math.random()*10+10) + 'px';
+  f.style.animationDuration = (Math.random()*5+5) + 's';
+  snow.appendChild(f);
 }
 
-// ===== ДОБАВЛЕНИЕ ЛАМПОЧЕК В ВЕРХНЮЮ ГИРЛЯНДУ =====
-// Чтобы не писать много div-ов вручную, можно размножить их, если нужно больше
-const garland = document.getElementById('topGarland');
-// Уже есть 10 лампочек в HTML, но можно добавить еще для плотности на больших экранах
-for(let i=0; i<10; i++) {
-   const bulb = document.createElement('div');
-   bulb.className = 'bulb-top';
-   bulb.style.animationDelay = (Math.random()) + 's';
-   garland.appendChild(bulb);
+// 2. СМЕНА ЦВЕТА
+function changeColor(c) {
+  document.documentElement.style.setProperty('--light-color', c);
+  document.querySelectorAll('.c-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
 }
 
-// ===== СМЕНА ЦВЕТА ГИРЛЯНДЫ =====
-function changeColor(color) {
-  // Меняем CSS переменную
-  document.documentElement.style.setProperty('--garland-color', color);
-  
-  // Обновляем активную кнопку
-  document.querySelectorAll('.color-btn').forEach(btn => {
-    btn.classList.remove('active');
-    // Простая проверка по стилю (в реальном проекте лучше через data-attr)
-    if(btn.style.background === color || rgbToHex(btn.style.backgroundColor) === color) {
-       btn.classList.add('active');
+// 3. ОТКРЫТИЕ ПОДАРКОВ
+function openGift(el) {
+  el.classList.add('shake');
+  setTimeout(() => {
+    el.classList.remove('shake');
+    alert("Подарок пуст... Может быть, в следующем году повезет!");
+  }, 500);
+}
+
+// 4. ВКЛАДКИ
+function switchTab(name) {
+  // Кнопки
+  document.querySelectorAll('.tab-btn, .nav-links button').forEach(b => {
+    if(b.innerText.toLowerCase().includes(name === 'about' ? 'об' : name === 'how' ? 'как' : 'треб')) {
+       b.classList.add('active');
+    } else {
+       b.classList.remove('active');
     }
   });
-}
-
-// Вспомогательная функция для сравнения цветов (если браузер вернет rgb)
-function rgbToHex(rgb) {
-  if (rgb.startsWith('#')) return rgb;
-  const rgbValues = rgb.match(/\d+/g);
-  if (!rgbValues) return '';
-  return "#" + ((1 << 24) + (parseInt(rgbValues[0]) << 16) + (parseInt(rgbValues[1]) << 8) + parseInt(rgbValues[2])).toString(16).slice(1);
+  
+  // Панели
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
 }
 </script>
 
