@@ -42,6 +42,30 @@ body {
     radial-gradient(circle at 50% 50%, rgba(139,90,43,0.05), transparent 60%);
 }
 
+/* ===== СНЕЖИНКИ ===== */
+.snow {
+  position: fixed;
+  top: -10px;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+  overflow: hidden;
+}
+.snowflake {
+  position: absolute;
+  top: -10px;
+  color: #fff;
+  font-size: 1em;
+  opacity: 0.8;
+  animation: fall linear infinite;
+  text-shadow: 0 0 6px rgba(255,255,255,0.8);
+}
+@keyframes fall {
+  to { transform: translateY(105vh) translateX(20px); }
+}
+
 /* ===== НАВИГАЦИЯ ===== */
 nav {
   position: fixed;
@@ -220,6 +244,156 @@ nav.scrolled {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* ===== ЁЛКА ===== */
+.tree-section {
+  position: relative;
+  z-index: 1;
+  padding: 20px 20px 40px;
+  display: flex;
+  justify-content: center;
+}
+.tree {
+  position: relative;
+  width: 320px;
+  height: 400px;
+  animation: treeSway 4s ease-in-out infinite;
+}
+@keyframes treeSway {
+  0%, 100% { transform: rotate(-1deg); }
+  50% { transform: rotate(1deg); }
+}
+
+/* Ярусы ёлки */
+.tree-tier {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 80px solid transparent;
+  border-right: 80px solid transparent;
+  border-bottom: 110px solid #2d5a27;
+  filter: drop-shadow(0 0 10px rgba(45,90,39,0.5));
+}
+.tier-1 { bottom: 30px; border-left-width: 100px; border-right-width: 100px; border-bottom-width: 130px; }
+.tier-2 { bottom: 130px; border-left-width: 85px; border-right-width: 85px; border-bottom-width: 110px; }
+.tier-3 { bottom: 210px; border-left-width: 65px; border-right-width: 65px; border-bottom-width: 90px; }
+.tier-4 { bottom: 280px; border-left-width: 45px; border-right-width: 45px; border-bottom-width: 70px; }
+.tier-5 { bottom: 330px; border-left-width: 25px; border-right-width: 25px; border-bottom-width: 50px; border-bottom-color: #3a7a30; }
+
+/* Ствол */
+.trunk {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 60px;
+  background: linear-gradient(90deg, #4a2c17, #6b4423, #4a2c17);
+  border-radius: 4px;
+}
+
+/* Звезда */
+.star {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2.4rem;
+  color: #ffd700;
+  text-shadow: 0 0 20px #ffd700, 0 0 40px #ffb347;
+  animation: starPulse 2s ease-in-out infinite;
+  z-index: 2;
+}
+@keyframes starPulse {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 1; }
+  50% { transform: translateX(-50%) scale(1.15); opacity: 0.85; }
+}
+
+/* Гирлянды (лампочки) */
+.garland {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+  z-index: 3;
+}
+.bulb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  animation: blink 1.5s ease-in-out infinite;
+}
+.bulb:nth-child(1) { animation-delay: 0s; background: #ff5c5c; box-shadow: 0 0 12px #ff5c5c; }
+.bulb:nth-child(2) { animation-delay: 0.3s; background: #ffd93d; box-shadow: 0 0 12px #ffd93d; }
+.bulb:nth-child(3) { animation-delay: 0.6s; background: #6bcB77; box-shadow: 0 0 12px #6bcB77; }
+.bulb:nth-child(4) { animation-delay: 0.9s; background: #4d96ff; box-shadow: 0 0 12px #4d96ff; }
+.bulb:nth-child(5) { animation-delay: 1.2s; background: #ff8e53; box-shadow: 0 0 12px #ff8e53; }
+@keyframes blink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(0.8); }
+}
+
+.garland-1 { bottom: 140px; }
+.garland-2 { bottom: 230px; }
+.garland-3 { bottom: 305px; }
+.garland-4 { bottom: 355px; }
+
+/* Шарики на ёлке */
+.ornament {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  z-index: 3;
+  box-shadow: inset -3px -3px 6px rgba(0,0,0,0.4), 0 0 10px currentColor;
+}
+.orn-1 { bottom: 90px; left: 30%; background: #ff5c5c; color: #ff5c5c; }
+.orn-2 { bottom: 120px; left: 65%; background: #ffd93d; color: #ffd93d; }
+.orn-3 { bottom: 170px; left: 40%; background: #4d96ff; color: #4d96ff; }
+.orn-4 { bottom: 200px; left: 60%; background: #ff8e53; color: #ff8e53; }
+.orn-5 { bottom: 250px; left: 35%; background: #6bcB77; color: #6bcB77; }
+.orn-6 { bottom: 290px; left: 55%; background: #ff5c5c; color: #ff5c5c; }
+.orn-7 { bottom: 330px; left: 45%; background: #ffd93d; color: #ffd93d; }
+
+/* Подарки под ёлкой */
+.gifts {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 2;
+}
+.gift {
+  width: 40px;
+  height: 34px;
+  border-radius: 4px;
+  position: relative;
+}
+.gift::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 100%;
+  background: rgba(255,215,0,0.8);
+}
+.gift::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 0;
+  width: 100%;
+  height: 6px;
+  background: rgba(255,215,0,0.8);
+}
+.gift-1 { background: #b8432f; }
+.gift-2 { background: #2d5a27; width: 34px; height: 28px; }
+.gift-3 { background: #4d96ff; width: 36px; height: 30px; }
+
 /* ===== КОНТЕНТ / ВКЛАДКИ ===== */
 .content {
   position: relative;
@@ -272,7 +446,6 @@ nav.scrolled {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ===== ОБЩЕЕ ДЛЯ ПАНЕЛЕЙ ===== */
 .panel-title {
   font-size: clamp(1.6rem, 4vw, 2.4rem);
   font-weight: 800;
@@ -287,7 +460,6 @@ nav.scrolled {
   font-size: 1.05rem;
 }
 
-/* ===== КАРТОЧКИ ===== */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -340,7 +512,6 @@ nav.scrolled {
   font-size: 0.92rem;
 }
 
-/* ===== ШАГИ (как играть) ===== */
 .steps {
   display: flex;
   flex-direction: column;
@@ -381,7 +552,6 @@ nav.scrolled {
   font-size: 0.93rem;
 }
 
-/* ===== ТРЕБОВАНИЯ ===== */
 .req-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -436,7 +606,6 @@ nav.scrolled {
   margin-top: 16px;
 }
 
-/* ===== ФУТЕР ===== */
 footer {
   padding: 40px;
   border-top: 1px solid var(--border);
@@ -457,7 +626,6 @@ footer p {
   font-size: 0.85rem;
 }
 
-/* ===== АДАПТИВ ===== */
 @media (max-width: 860px) {
   .nav-links { display: none; }
   .burger { display: flex; }
@@ -475,18 +643,23 @@ footer p {
   nav { padding: 14px 20px; }
   .content { padding: 30px 20px 80px; }
   .req-grid { grid-template-columns: 1fr; }
+  .tree { transform: scale(0.8); }
 }
 
 @media (max-width: 480px) {
   .hero-btns { flex-direction: column; width: 100%; }
   .btn { width: 100%; justify-content: center; }
   .tab { padding: 10px 18px; font-size: 0.85rem; }
+  .tree { transform: scale(0.65); }
 }
 </style>
 </head>
 <body>
 
 <div class="bg-layer"></div>
+
+<!-- СНЕЖИНКИ -->
+<div class="snow" id="snow"></div>
 
 <!-- НАВИГАЦИЯ -->
 <nav id="nav">
@@ -513,18 +686,55 @@ footer p {
   </div>
 </header>
 
+<!-- ЁЛКА -->
+<div class="tree-section">
+  <div class="tree">
+    <div class="star">⭐</div>
+    <div class="tree-tier tier-5"></div>
+    <div class="tree-tier tier-4"></div>
+    <div class="tree-tier tier-3"></div>
+    <div class="tree-tier tier-2"></div>
+    <div class="tree-tier tier-1"></div>
+    <div class="trunk"></div>
+
+    <div class="garland garland-4">
+      <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    </div>
+    <div class="garland garland-3">
+      <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    </div>
+    <div class="garland garland-2">
+      <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    </div>
+    <div class="garland garland-1">
+      <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    </div>
+
+    <div class="ornament orn-1"></div>
+    <div class="ornament orn-2"></div>
+    <div class="ornament orn-3"></div>
+    <div class="ornament orn-4"></div>
+    <div class="ornament orn-5"></div>
+    <div class="ornament orn-6"></div>
+    <div class="ornament orn-7"></div>
+
+    <div class="gifts">
+      <div class="gift gift-1"></div>
+      <div class="gift gift-2"></div>
+      <div class="gift gift-3"></div>
+    </div>
+  </div>
+</div>
+
 <!-- КОНТЕНТ -->
 <div class="content" id="content">
   <div class="container">
-
-    <!-- ВКЛАДКИ -->
     <div class="tabs">
       <button class="tab active" data-tab="about">Об игре</button>
       <button class="tab" data-tab="how">Как играть</button>
       <button class="tab" data-tab="req">Требования</button>
     </div>
 
-    <!-- ПАНЕЛЬ: ОБ ИГРЕ -->
     <div class="tab-panel active" id="panel-about">
       <div class="panel-title">Что такое <span>PUST</span>?</div>
       <p class="panel-desc">PUST — это хардкорная игра на выживание. Ты просыпаешься посреди пустошей без ничего: ни оружия, ни дома, ни союзников. Только ты, дикая природа и голод. Собирай всё, что можешь, и борись за жизнь.</p>
@@ -562,7 +772,6 @@ footer p {
       </div>
     </div>
 
-    <!-- ПАНЕЛЬ: КАК ИГРАТЬ -->
     <div class="tab-panel" id="panel-how">
       <div class="panel-title">Как <span>играть</span></div>
       <p class="panel-desc">Первые шаги в PUST решают всё. Следуй этим правилам, чтобы дожить до первой ночи — и дольше.</p>
@@ -612,7 +821,6 @@ footer p {
       </div>
     </div>
 
-    <!-- ПАНЕЛЬ: ТРЕБОВАНИЯ -->
     <div class="tab-panel" id="panel-req">
       <div class="panel-title">Системные <span>требования</span></div>
       <p class="panel-desc">PUST оптимизирована для слабых ПК. Игра запускается даже на старых машинах — 1 билд, никаких лишних загрузок.</p>
@@ -641,17 +849,31 @@ footer p {
         </div>
       </div>
     </div>
-
   </div>
 </div>
 
-<!-- ФУТЕР -->
 <footer>
   <div class="footer-logo">P<span>UST</span></div>
   <p>© 2025 PUST. Выживи любой ценой.</p>
 </footer>
 
 <script>
+// ===== СНЕЖИНКИ =====
+const snowContainer = document.getElementById('snow');
+const flakesCount = 50; // лёгкий режим для слабых ПК
+const snowChars = ['❄', '❅', '❆', '•', '*'];
+for (let i = 0; i < flakesCount; i++) {
+  const flake = document.createElement('div');
+  flake.className = 'snowflake';
+  flake.textContent = snowChars[Math.floor(Math.random() * snowChars.length)];
+  flake.style.left = Math.random() * 100 + '%';
+  flake.style.fontSize = (Math.random() * 10 + 8) + 'px';
+  flake.style.animationDuration = (Math.random() * 8 + 6) + 's';
+  flake.style.animationDelay = (Math.random() * 8) + 's';
+  flake.style.opacity = Math.random() * 0.6 + 0.3;
+  snowContainer.appendChild(flake);
+}
+
 // ===== Навигация: эффект при скролле =====
 const nav = document.getElementById('nav');
 window.addEventListener('scroll', () => {
@@ -667,14 +889,12 @@ burger.addEventListener('click', () => {
 
 // ===== Переключение вкладок =====
 function switchTab(tabName) {
-  // Кнопки
   document.querySelectorAll('.tab').forEach(t => {
     t.classList.toggle('active', t.dataset.tab === tabName);
   });
   document.querySelectorAll('.nav-links button').forEach(t => {
     t.classList.toggle('active', t.dataset.tab === tabName);
   });
-  // Панели
   document.querySelectorAll('.tab-panel').forEach(p => {
     p.classList.toggle('active', p.id === 'panel-' + tabName);
   });
