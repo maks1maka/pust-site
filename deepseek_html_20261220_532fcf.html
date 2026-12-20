@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PUST — Выживание в открытом мире</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0d0f0c;
+  --bg-2: #151813;
+  --text: #e8e6df;
+  --muted: #9a9a8f;
+  --accent: #c9a227;
+  --accent-2: #8b5a2b;
+  --green: #6b8e23;
+  --red: #b8432f;
+  --card: rgba(255,255,255,0.03);
+  --border: rgba(255,255,255,0.07);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ===== ФОН ===== */
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(201,162,39,0.08), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(107,142,35,0.08), transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(139,90,43,0.05), transparent 60%);
+}
+
+/* ===== НАВИГАЦИЯ ===== */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 16px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(13,15,12,0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  transition: padding 0.3s, background 0.3s;
+}
+nav.scrolled {
+  padding: 10px 36px;
+  background: rgba(13,15,12,0.9);
+}
+
+.logo {
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: 5px;
+  color: var(--accent);
+  text-shadow: 0 0 24px rgba(201,162,39,0.5);
+  cursor: pointer;
+  user-select: none;
+}
+.logo span { color: var(--text); }
+
+.nav-links {
+  display: flex;
+  gap: 28px;
+  list-style: none;
+  align-items: center;
+}
+.nav-links button {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  position: relative;
+  padding: 6px 0;
+  transition: color 0.3s;
+  font-family: inherit;
+}
+.nav-links button::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 0; height: 2px;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+.nav-links button:hover,
+.nav-links button.active { color: var(--text); }
+.nav-links button:hover::after,
+.nav-links button.active::after { width: 100%; }
+
+.burger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 6px;
+}
+.burger span {
+  width: 24px; height: 2px;
+  background: var(--text);
+  border-radius: 2px;
+  transition: 0.3s;
+}
+
+/* ===== HERO ===== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 20px 80px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-logo {
+  font-size: clamp(4rem, 16vw, 11rem);
+  font-weight: 900;
+  letter-spacing: clamp(10px, 4vw, 30px);
+  line-height: 1;
+  color: var(--accent);
+  text-shadow:
+    0 0 40px rgba(201,162,39,0.45),
+    0 0 100px rgba(201,162,39,0.2);
+  margin-bottom: 24px;
+  animation: fadeUp 0.9s ease both;
+}
+
+.hero-sub {
+  font-size: clamp(0.9rem, 2.2vw, 1.2rem);
+  color: var(--muted);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 40px;
+  animation: fadeUp 0.9s 0.1s ease both;
+}
+
+.hero-line {
+  width: 120px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  margin-bottom: 40px;
+  animation: fadeUp 0.9s 0.15s ease both;
+}
+
+.hero p {
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  color: var(--text);
+  max-width: 620px;
+  margin-bottom: 44px;
+  animation: fadeUp 0.9s 0.2s ease both;
+}
+
+.hero-btns {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  animation: fadeUp 0.9s 0.3s ease both;
+}
+
+.btn {
+  padding: 15px 36px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.25s, box-shadow 0.25s, background 0.25s;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: inherit;
+  letter-spacing: 0.5px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #e0b93a);
+  color: #1a1508;
+  box-shadow: 0 8px 28px rgba(201,162,39,0.35);
+}
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 40px rgba(201,162,39,0.55);
+}
+.btn-ghost {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+.btn-ghost:hover {
+  transform: translateY(-3px);
+  background: rgba(255,255,255,0.08);
+  border-color: var(--accent);
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== КОНТЕНТ / ВКЛАДКИ ===== */
+.content {
+  position: relative;
+  z-index: 1;
+  padding: 40px 40px 110px;
+}
+.container { max-width: 1100px; margin: 0 auto; }
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 50px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 8px;
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.tab {
+  padding: 12px 26px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s, transform 0.2s;
+  font-family: inherit;
+}
+.tab:hover { color: var(--text); }
+.tab.active {
+  background: linear-gradient(135deg, var(--accent), #e0b93a);
+  color: #1a1508;
+  box-shadow: 0 4px 18px rgba(201,162,39,0.35);
+}
+
+.tab-panel {
+  display: none;
+  animation: panelIn 0.5s ease both;
+}
+.tab-panel.active { display: block; }
+
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== ОБЩЕЕ ДЛЯ ПАНЕЛЕЙ ===== */
+.panel-title {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin-bottom: 14px;
+}
+.panel-title span { color: var(--accent); }
+.panel-desc {
+  color: var(--muted);
+  max-width: 680px;
+  margin-bottom: 40px;
+  font-size: 1.05rem;
+}
+
+/* ===== КАРТОЧКИ ===== */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 28px 24px;
+  transition: transform 0.35s, border-color 0.35s, background 0.35s;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--green));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s;
+}
+.card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(201,162,39,0.35);
+  background: rgba(255,255,255,0.05);
+}
+.card:hover::before { transform: scaleX(1); }
+
+.card-icon {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 18px;
+  background: linear-gradient(135deg, rgba(201,162,39,0.15), rgba(107,142,35,0.15));
+  border: 1px solid var(--border);
+}
+.card h3 {
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+.card p {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* ===== ШАГИ (как играть) ===== */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.step {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  transition: transform 0.3s, border-color 0.3s;
+}
+.step:hover {
+  transform: translateX(6px);
+  border-color: rgba(201,162,39,0.35);
+}
+.step-num {
+  flex-shrink: 0;
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: #1a1508;
+  background: linear-gradient(135deg, var(--accent), #e0b93a);
+}
+.step-body h3 {
+  font-size: 1.05rem;
+  margin-bottom: 6px;
+}
+.step-body p {
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+
+/* ===== ТРЕБОВАНИЯ ===== */
+.req-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.req-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 28px;
+}
+.req-card h3 {
+  font-size: 1.1rem;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.req-card h3 .dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 12px var(--green);
+}
+.req-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.req-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.93rem;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.req-list li:last-child { border-bottom: none; padding-bottom: 0; }
+.req-list .k { color: var(--muted); }
+.req-list .v { color: var(--text); font-weight: 600; text-align: right; }
+
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(107,142,35,0.2);
+  color: var(--green);
+  border: 1px solid rgba(107,142,35,0.3);
+  margin-top: 16px;
+}
+
+/* ===== ФУТЕР ===== */
+footer {
+  padding: 40px;
+  border-top: 1px solid var(--border);
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+.footer-logo {
+  font-size: 1.3rem;
+  font-weight: 900;
+  letter-spacing: 4px;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.footer-logo span { color: var(--text); }
+footer p {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* ===== АДАПТИВ ===== */
+@media (max-width: 860px) {
+  .nav-links { display: none; }
+  .burger { display: flex; }
+  .nav-links.open {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: 100%; left: 0; right: 0;
+    background: rgba(13,15,12,0.97);
+    backdrop-filter: blur(20px);
+    padding: 24px 36px;
+    gap: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  nav { padding: 14px 20px; }
+  .content { padding: 30px 20px 80px; }
+  .req-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .hero-btns { flex-direction: column; width: 100%; }
+  .btn { width: 100%; justify-content: center; }
+  .tab { padding: 10px 18px; font-size: 0.85rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-layer"></div>
+
+<!-- НАВИГАЦИЯ -->
+<nav id="nav">
+  <div class="logo">P<span>UST</span></div>
+  <ul class="nav-links" id="navLinks">
+    <li><button data-tab="about" class="active">Об игре</button></li>
+    <li><button data-tab="how">Как играть</button></li>
+    <li><button data-tab="req">Требования</button></li>
+  </ul>
+  <button class="burger" id="burger" aria-label="Меню">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-logo">PUST</div>
+  <div class="hero-sub">Выживание в открытом мире</div>
+  <div class="hero-line"></div>
+  <p>Добывай ресурсы. Строй убежище. Охоться. Выживай любой ценой — в мире, где каждый шаг может стать последним.</p>
+  <div class="hero-btns">
+    <a href="#content" class="btn btn-primary">Играть →</a>
+    <a href="#content" class="btn btn-ghost" onclick="switchTab('how')">Как играть</a>
+  </div>
+</header>
+
+<!-- КОНТЕНТ -->
+<div class="content" id="content">
+  <div class="container">
+
+    <!-- ВКЛАДКИ -->
+    <div class="tabs">
+      <button class="tab active" data-tab="about">Об игре</button>
+      <button class="tab" data-tab="how">Как играть</button>
+      <button class="tab" data-tab="req">Требования</button>
+    </div>
+
+    <!-- ПАНЕЛЬ: ОБ ИГРЕ -->
+    <div class="tab-panel active" id="panel-about">
+      <div class="panel-title">Что такое <span>PUST</span>?</div>
+      <p class="panel-desc">PUST — это хардкорная игра на выживание. Ты просыпаешься посреди пустошей без ничего: ни оружия, ни дома, ни союзников. Только ты, дикая природа и голод. Собирай всё, что можешь, и борись за жизнь.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="card-icon">⛏️</div>
+          <h3>Добыча ресурсов</h3>
+          <p>Руби деревья, добывай камень, руду и металл. Ресурсы — основа выживания: без них не построить дом и не сделать инструменты.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🏠</div>
+          <h3>Строительство</h3>
+          <p>Возводи убежища от простого шалаша до каменной крепости. Защищай свой дом от погоды, зверей и других игроков.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🏹</div>
+          <h3>Охота</h3>
+          <p>Охоться на животных, чтобы добыть мясо, шкуры и кости. Чем дальше в дикую природу — тем опаснее и добычливее зверь.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔥</div>
+          <h3>Крафт</h3>
+          <p>Создавай оружие, инструменты, одежду и ловушки. Развивай ремёсла и открывай новые рецепты по мере выживания.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🌙</div>
+          <h3>День и ночь</h3>
+          <p>Ночью мир становится опаснее. Разводи костёр, укрепляй стены и не выходи в темноту без фонаря и оружия.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💀</div>
+          <h3>Хардкор</h3>
+          <p>Голод, жажда, холод и хищники не прощают ошибок. Умри — и начни сначала, но уже с опытом и знаниями.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ПАНЕЛЬ: КАК ИГРАТЬ -->
+    <div class="tab-panel" id="panel-how">
+      <div class="panel-title">Как <span>играть</span></div>
+      <p class="panel-desc">Первые шаги в PUST решают всё. Следуй этим правилам, чтобы дожить до первой ночи — и дольше.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h3>Найди ресурсы</h3>
+            <p>Первым делом собери камни и ветки на земле. Это даст тебе первые инструменты — каменный топор и кирку.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h3>Разведи огонь</h3>
+            <p>Костёр согреет ночью и отпугнёт хищников. Для него нужны дерево и камень — не трать их впустую.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h3>Построй укрытие</h3>
+            <p>Сделай простой шалаш до наступления темноты. Чем крепче стены — тем безопаснее твой сон.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h3>Охоться и собирай еду</h3>
+            <p>Мясо, ягоды и грибы спасут от голода. Осторожно: не всякий зверь — добыча, некоторые охотятся сами.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <h3>Улучшай снаряжение</h3>
+            <p>Крафти копья, луки и броню. С каждым новым предметом ты становишься сильнее и готов к большим вызовам.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <h3>Исследуй мир</h3>
+            <p>Открывай новые биомы, находи редкие ресурсы и тайники. Мир PUST огромен — и полон опасностей и наград.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ПАНЕЛЬ: ТРЕБОВАНИЯ -->
+    <div class="tab-panel" id="panel-req">
+      <div class="panel-title">Системные <span>требования</span></div>
+      <p class="panel-desc">PUST оптимизирована для слабых ПК. Игра запускается даже на старых машинах — 1 билд, никаких лишних загрузок.</p>
+      <div class="req-grid">
+        <div class="req-card">
+          <h3><span class="dot"></span> Минимальные</h3>
+          <ul class="req-list">
+            <li><span class="k">ОС</span><span class="v">Windows 7 / 8 / 10</span></li>
+            <li><span class="k">Процессор</span><span class="v">2 ядра 2.0 ГГц</span></li>
+            <li><span class="k">Память</span><span class="v">4 ГБ RAM</span></li>
+            <li><span class="k">Видеокарта</span><span class="v">Встроенная, 512 МБ</span></li>
+            <li><span class="k">Место на диске</span><span class="v">2 ГБ</span></li>
+          </ul>
+          <div class="badge">✓ Идёт на слабых ПК</div>
+        </div>
+        <div class="req-card">
+          <h3><span class="dot"></span> Рекомендуемые</h3>
+          <ul class="req-list">
+            <li><span class="k">ОС</span><span class="v">Windows 10 / 11</span></li>
+            <li><span class="k">Процессор</span><span class="v">4 ядра 3.0 ГГц</span></li>
+            <li><span class="k">Память</span><span class="v">8 ГБ RAM</span></li>
+            <li><span class="k">Видеокарта</span><span class="v">2 ГБ VRAM</span></li>
+            <li><span class="k">Место на диске</span><span class="v">4 ГБ</span></li>
+          </ul>
+          <div class="badge">★ Комфортная игра</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ФУТЕР -->
+<footer>
+  <div class="footer-logo">P<span>UST</span></div>
+  <p>© 2025 PUST. Выживи любой ценой.</p>
+</footer>
+
+<script>
+// ===== Навигация: эффект при скролле =====
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ===== Бургер-меню =====
+const burger = document.getElementById('burger');
+const navLinks = document.getElementById('navLinks');
+burger.addEventListener('click', () => {
+  navLinks.classList.toggle('open');
+});
+
+// ===== Переключение вкладок =====
+function switchTab(tabName) {
+  // Кнопки
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === tabName);
+  });
+  document.querySelectorAll('.nav-links button').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === tabName);
+  });
+  // Панели
+  document.querySelectorAll('.tab-panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'panel-' + tabName);
+  });
+}
+
+document.querySelectorAll('.tab, .nav-links button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    switchTab(btn.dataset.tab);
+    navLinks.classList.remove('open');
+    document.getElementById('content').scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// ===== Плавное появление карточек =====
+const revealEls = document.querySelectorAll('.card, .step, .req-card');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+revealEls.forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(24px)';
+  el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+  observer.observe(el);
+});
+</script>
+
+</body>
+</html>
